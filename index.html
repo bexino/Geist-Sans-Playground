@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Geist Sans · OpenType Playground</title>
+  <style id="fontFaceStyle">
+    @font-face {
+      font-family: "Geist Sans";
+      src: url("./fonts/geist-sans-variable.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Geist Sans";
+      src: url("./fonts/geist-sans-italic-variable.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: italic;
+      font-display: swap;
+    }
+  </style>
+  <style>
+    :root {
+      --font-stack: "Geist Sans", sans-serif;
+      --bg: #f2f2ef;
+      --surface: #ffffff;
+      --surface-2: #f8f8f6;
+      --ink: #0b0b0c;
+      --muted: #6d6d74;
+      --faint: #97979f;
+      --line: #e7e7e3;
+      --line-strong: #d2d2cc;
+      --accent-ink: #ffffff;
+      --focus: #2563eb;
+      --dot: rgba(11, 11, 12, 0.10);
+      --page-glow: rgba(255, 255, 255, 0.9);
+      --shadow: 0 1px 2px rgba(11, 11, 12, 0.04), 0 18px 44px -26px rgba(11, 11, 12, 0.28);
+      --radius-lg: 20px;
+      --code-bg: #fafaf8;
+      --code-border: var(--line);
+      --code-ink: #1e1e22;
+      --code-muted: #77777f;
+      --code-dot: #dcdcd6;
+      --code-btn-border: #e2e2dd;
+      --code-btn-border-hover: #cfcfc9;
+      --code-btn-hover: #f1f1ee;
+      --tk-comment: #97979f;
+      --tk-sel: #0b0b0c;
+      --tk-prop: #1d4ed8;
+      --tk-val: #a15c07;
+      --tk-punc: #6d6d74;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #08080a;
+        --surface: #111113;
+        --surface-2: #17171a;
+        --ink: #f3f3f1;
+        --muted: #96969f;
+        --faint: #6c6c76;
+        --line: #232327;
+        --line-strong: #34343a;
+        --accent-ink: #0b0b0c;
+        --focus: #8fb0ff;
+        --dot: rgba(243, 243, 241, 0.10);
+        --page-glow: rgba(255, 255, 255, 0.05);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+        --code-bg: #111113;
+        --code-border: #202025;
+        --code-ink: #e8e8e6;
+        --code-muted: #8e8e96;
+        --code-dot: #2c2c33;
+        --code-btn-border: #2a2a31;
+        --code-btn-border-hover: #3a3a42;
+        --code-btn-hover: #1b1b20;
+        --tk-comment: #64646e;
+        --tk-sel: #f1f1ef;
+        --tk-prop: #8ab4f8;
+        --tk-val: #f2c686;
+        --tk-punc: #a9a9b2;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(1100px 520px at 12% -10%, var(--page-glow), transparent 62%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--font-stack);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px clamp(16px, 3vw, 36px) 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+    }
+    .brand-copy { min-width: 0; }
+    .topbar h1 {
+      margin: 0;
+      font-size: clamp(21px, 2.4vw, 29px);
+      line-height: 1.15;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar h1 .sub {
+      font-family: var(--font-stack);
+      font-weight: 400;
+      font-size: 0.62em;
+      letter-spacing: 0;
+      color: var(--muted);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .source-switch,
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .source-btn,
+    .lang-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .source-btn:hover,
+    .lang-btn:hover { color: var(--ink); background: var(--surface-2); }
+    .source-btn.active,
+    .lang-btn.active { background: var(--ink); color: var(--accent-ink); }
+    .source-btn:focus-visible,
+    .lang-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .stage-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .controls-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    /* Stage */
+    .stage { overflow: hidden; display: flex; flex-direction: column; }
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      flex-wrap: wrap;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .presets { display: flex; gap: 3px; flex-wrap: wrap; }
+    .preset {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .preset:hover { background: var(--surface-2); color: var(--ink); }
+    .preset.active { background: var(--ink); color: var(--accent-ink); }
+    .preset:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .stage-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      appearance: none;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn:hover { background: var(--surface-2); border-color: var(--line-strong); }
+    .btn.is-down,
+    .btn:active { background: var(--ink); color: var(--accent-ink); border-color: var(--ink); }
+    .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    .specimen {
+      font-family: var(--font-stack);
+      font-weight: 500;
+      font-style: normal;
+      font-size: 44px;
+      line-height: 1.16;
+      letter-spacing: 0;
+      padding: 20px clamp(16px, 4vw, 32px);
+      min-height: 300px;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      outline: none;
+      background-color: var(--surface);
+      background-image: radial-gradient(var(--dot) 1px, transparent 1.15px);
+      background-size: 24px 24px;
+      background-position: -1px -1px;
+      cursor: text;
+      transition: background-color 0.25s ease;
+    }
+    .specimen.is-italic { font-style: italic; }
+    .specimen:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+    .specimen.compare-off { font-feature-settings: normal !important; }
+    .specimen:empty::before { content: attr(data-placeholder); color: var(--faint); }
+
+    .stage-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-2);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .stage-hint { display: inline-flex; align-items: center; gap: 7px; }
+    .dot-pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      opacity: 0.55;
+      display: inline-block;
+    }
+    .active-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag-mini {
+      font-family: var(--font-stack);
+      font-size: 10.5px;
+      line-height: 1;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .none-note { color: var(--faint); }
+
+    /* Code card */
+    .code-card {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      color: var(--code-ink);
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--code-border);
+      font-size: 12px;
+      color: var(--code-muted);
+    }
+    .code-head-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-stack);
+      letter-spacing: 0;
+    }
+    .window-dots { display: inline-flex; gap: 5px; margin-right: 2px; }
+    .window-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--code-dot); display: block; }
+    .code-card .btn {
+      background: transparent;
+      border-color: var(--code-btn-border);
+      color: var(--code-ink);
+      font-size: 11.5px;
+      padding: 5px 10px;
+    }
+    .code-card .btn:hover { background: var(--code-btn-hover); border-color: var(--code-btn-border-hover); }
+    .code-card pre {
+      margin: 0;
+      padding: 10px 16px 11px;
+      overflow: auto;
+      max-height: 240px;
+      font-family: var(--font-stack);
+      font-size: 11.5px;
+      line-height: 1.5;
+      tab-size: 2;
+    }
+    .code-card code { font-family: inherit; }
+    .tk-comment { color: var(--tk-comment); }
+    .tk-sel { color: var(--tk-sel); }
+    .tk-prop { color: var(--tk-prop); }
+    .tk-val { color: var(--tk-val); }
+    .tk-punc { color: var(--tk-punc); }
+
+    .license-note {
+      margin: 0;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--faint);
+    }
+
+    /* Panels */
+    .panel { padding: 15px 12px 10px; }
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 6px 10px;
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0;
+      color: var(--ink);
+    }
+    .panel-meta {
+      font-family: var(--font-stack);
+      font-size: 10.5px;
+      color: var(--faint);
+      white-space: nowrap;
+    }
+    .footnote {
+      margin: 8px 6px 4px;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--faint);
+    }
+    .footnote code {
+      font-family: var(--font-stack);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* Settings */
+    .settings {
+      padding: 16px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .settings .panel-head { padding: 0; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .field-head label { color: var(--muted); font-weight: 500; }
+    .field-head output {
+      font-family: var(--font-stack);
+      font-size: 11.5px;
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px 7px;
+      min-width: 48px;
+      text-align: center;
+    }
+    .range {
+      width: 100%;
+      height: 22px;
+      margin: 0;
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
+    .range:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+    .range-legend {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-stack);
+      font-size: 10.5px;
+      color: var(--faint);
+      margin-top: -3px;
+    }
+
+    /* Feature rows */
+    .feature-list { display: flex; flex-direction: column; gap: 2px; }
+    .feature {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 9px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+    .feature:hover { background: var(--surface-2); }
+    .feature:has(.switch:checked) { background: var(--surface-2); border-color: var(--line); }
+    .feature-inline { margin: -4px -6px 0; }
+    .switch {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      pointer-events: none;
+    }
+    .switch-ui {
+      flex: none;
+      margin-top: 2px;
+      width: 36px;
+      height: 21px;
+      border-radius: 999px;
+      background: var(--line-strong);
+      position: relative;
+      transition: background-color 0.18s ease;
+    }
+    .switch-ui::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.18s;
+    }
+    .switch:checked + .switch-ui { background: var(--ink); }
+    .switch:checked + .switch-ui::after { transform: translateX(15px); background: var(--accent-ink); }
+    .switch:focus-visible + .switch-ui { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    .feature-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .feature-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      line-height: 1.3;
+    }
+    .feature-head code {
+      font-family: var(--font-stack);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .switch:checked ~ .feature-text .feature-head code {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--accent-ink);
+    }
+    .feature-name { font-size: 12.5px; font-weight: 500; color: var(--ink); }
+    .feature-desc { font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+    .feature-sample {
+      flex: none;
+      font-family: var(--font-stack);
+      font-size: 19px;
+      line-height: 1.5;
+      color: var(--ink);
+      opacity: 0.92;
+      padding-left: 4px;
+      white-space: nowrap;
+      align-self: center;
+      text-align: right;
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 18px 14px 38px; }
+      .topbar { padding-bottom: 14px; }
+      .top-actions { justify-content: flex-start; }
+      .stage-toolbar { padding: 10px; }
+      .specimen { min-height: 240px; padding: 20px 16px; }
+      .stage-meta { padding: 10px 12px; }
+      .code-card pre { padding: 10px 14px 11px; }
+      .panel { padding: 13px 8px 8px; }
+      .settings { padding: 14px 14px 10px; }
+    }
+
+    @media (max-width: 420px) {
+      .feature-sample { display: none; }
+    }
+
+    @media (min-width: 1121px) {
+      html, body { height: 100%; }
+      body { overflow: hidden; }
+      .page {
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        padding: 22px clamp(18px, 2.6vw, 32px) 14px;
+      }
+      .topbar { flex: none; padding-bottom: 14px; }
+      .layout {
+        flex: 1 1 auto;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+        gap: 24px;
+        align-items: stretch;
+      }
+      .stage-col { min-height: 0; gap: 12px; }
+      .stage { flex: 1 1 auto; min-height: 0; }
+      .stage-toolbar,
+      .stage-meta { flex: none; }
+      .specimen {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        padding: clamp(12px, 2.2vh, 30px) clamp(18px, 2.2vw, 30px);
+      }
+      .code-card { flex: none; }
+      .code-card pre { max-height: clamp(110px, 27vh, 236px); }
+      .license-note { flex: none; }
+      .controls-col {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 2px 6px 8px 2px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line-strong) transparent;
+      }
+      .controls-col > * { flex: none; }
+      .controls-col::-webkit-scrollbar { width: 8px; }
+      .controls-col::-webkit-scrollbar-thumb {
+        background: var(--line-strong);
+        border-radius: 999px;
+      }
+    }
+
+    @media (min-width: 1121px) and (max-height: 760px) {
+      .page { padding-top: 14px; padding-bottom: 10px; }
+      .topbar { padding-bottom: 10px; }
+      .stage-col { gap: 8px; }
+      .stage-toolbar { padding: 8px 12px; }
+      .stage-meta { padding: 8px 14px; }
+      .code-card pre { padding-top: 8px; padding-bottom: 9px; }
+      .license-note { font-size: 10.5px; }
+    }
+
+    @media (min-width: 1121px) and (max-height: 820px) {
+      .specimen { padding-top: 12px; padding-bottom: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand-copy">
+        <h1>Geist Sans <span class="sub" data-i18n="subtitle">特性试验场</span></h1>
+      </div>
+      <div class="top-actions">
+        <div class="lang-switch" id="langSwitch" role="group" data-i18n-aria="langSwitchAria" aria-label="语言">
+          <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false">中文</button>
+          <button class="lang-btn active" type="button" data-lang="en" aria-pressed="true">English</button>
+        </div>
+        <div class="source-switch" id="sourceSwitch" role="group" data-i18n-aria="fontSourceAria" aria-label="字体来源">
+          <button class="source-btn active" type="button" data-source="site" data-i18n="sourceSite" aria-pressed="true">网站</button>
+          <button class="source-btn" type="button" data-source="local" data-i18n="sourceLocal" aria-pressed="false">本机</button>
+          <button class="source-btn" type="button" data-source="google" data-i18n="sourceGoogle" aria-pressed="false">GoogleFont</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <div class="stage-col">
+        <section class="card stage" data-i18n-aria="stageAria" aria-label="字体预览">
+          <div class="stage-toolbar">
+            <div class="presets" id="presets" role="group" data-i18n-aria="presetsAria" aria-label="示例文本">
+              <button class="preset active" type="button" data-preset="showcase" data-i18n="presetShowcase">总览</button>
+              <button class="preset" type="button" data-preset="letters" data-i18n="presetLetters">字母</button>
+              <button class="preset" type="button" data-preset="numbers" data-i18n="presetNumbers">数字</button>
+              <button class="preset" type="button" data-preset="symbols" data-i18n="presetSymbols">符号</button>
+              <button class="preset" type="button" data-preset="brand" data-i18n="presetBrand">品牌 AI</button>
+            </div>
+            <div class="stage-tools">
+              <button class="btn" id="compareBtn" type="button" data-i18n="compare" data-i18n-title="compareTitle" title="按住临时关闭全部 OpenType 特性设置">按住看默认</button>
+              <button class="btn" id="resetBtn" type="button" data-i18n="reset">重置</button>
+            </div>
+          </div>
+
+          <div class="specimen" id="specimen" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" data-i18n-aria="specimenAria" aria-label="预览文本，可直接编辑" data-placeholder="点击这里输入文本…"></div>
+
+          <div class="stage-meta">
+            <span class="stage-hint"><span class="dot-pulse" aria-hidden="true"></span><span data-i18n="editHint">预览文本可直接点击编辑</span></span>
+            <span class="active-wrap"><span id="activeCount">2 项特性开启</span><span id="activeTags"></span></span>
+          </div>
+        </section>
+
+        <section class="code-card" data-i18n-aria="codeAria" aria-label="生成的 CSS">
+          <div class="code-head">
+            <span class="code-head-title"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="codeTitle">生成的 CSS</span></span>
+            <button class="btn" id="copyBtn" type="button" data-i18n="copyCss">复制 CSS</button>
+          </div>
+          <pre><code id="cssOut"></code></pre>
+        </section>
+
+        <p class="license-note" data-i18n="license">字体许可：SIL OFL 1.1 · Vercel × basement.studio</p>
+      </div>
+
+      <aside class="controls-col" data-i18n-aria="controlsAria" aria-label="控制面板">
+        <section class="card settings" aria-labelledby="settingsTitle">
+          <div class="panel-head">
+            <h2 id="settingsTitle" data-i18n="settingsTitle">排版参数</h2>
+            <span class="panel-meta">Variable · wght 100–900</span>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="weight" data-i18n="weightLabel">字重 Weight</label>
+              <output id="weightVal" for="weight">500</output>
+            </div>
+            <input id="weight" class="range" type="range" min="100" max="900" step="1" value="500">
+            <div class="range-legend" aria-hidden="true"><span>Thin 100</span><span>Regular 400</span><span>Black 900</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="size" data-i18n="sizeLabel">字号 Size</label>
+              <output id="sizeVal" for="size">44px</output>
+            </div>
+            <input id="size" class="range" type="range" min="20" max="120" step="1" value="44">
+          </div>
+
+          <label class="feature feature-inline" for="italicToggle">
+            <input class="switch" type="checkbox" id="italicToggle" role="switch" data-i18n-aria="italicAria" aria-label="斜体 Italic">
+            <span class="switch-ui" aria-hidden="true"></span>
+            <span class="feature-text">
+              <span class="feature-head"><code>italic</code><span class="feature-name" data-i18n="italicName">Italic 斜体</span></span>
+              <span class="feature-desc" data-i18n="italicDesc">使用 Geist Sans Italic 字体</span>
+            </span>
+            <span class="feature-sample" id="italicSample" aria-hidden="true">Aa</span>
+          </label>
+        </section>
+
+        <section class="card panel" aria-labelledby="ssTitle">
+          <div class="panel-head">
+            <h2 id="ssTitle">Stylistic Sets</h2>
+            <span class="panel-meta" data-i18n="ssMeta">ss01 – ss11 · 官方名称</span>
+          </div>
+          <div class="feature-list" id="ssList"></div>
+          <p class="footnote" data-i18n="ssFootnote">每一行右侧的小样本会随开关实时变化；主预览同步应用。</p>
+        </section>
+
+        <section class="card panel" aria-labelledby="baseTitle">
+          <div class="panel-head">
+            <h2 id="baseTitle" data-i18n="baseTitle">OpenType 特性</h2>
+            <span class="panel-meta" data-i18n="baseMeta">13 项可切换</span>
+          </div>
+          <div class="feature-list" id="baseList"></div>
+          <p class="footnote" data-i18n-html="baseFootnoteHtml">语言相关与自动特性 <code>locl</code>、<code>ccmp</code>、<code>mark</code>、<code>mkmk</code>、<code>aalt</code> 由浏览器自动处理，无需手动切换。</p>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function esc(s) {
+        return String(s).replace(/[&<>"]/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+      }
+
+      var I18N = {
+        zh: {
+          pageTitle: 'Geist Sans · OpenType 特性试验场',
+          subtitle: '特性试验场',
+          compare: '按住看默认',
+          compareTitle: '按住临时关闭全部 OpenType 特性设置',
+          reset: '重置',
+          editHint: '预览文本可直接点击编辑',
+          copyCss: '复制 CSS',
+          copied: '已复制 ✓',
+          copyFailed: '复制失败',
+          presetShowcase: '总览',
+          presetLetters: '字母',
+          presetNumbers: '数字',
+          presetSymbols: '符号',
+          presetBrand: '品牌 AI',
+          settingsTitle: '排版参数',
+          weightLabel: '字重 Weight',
+          sizeLabel: '字号 Size',
+          italicName: 'Italic 斜体',
+          italicDesc: '使用 Geist Sans Italic 字体',
+          italicAria: '斜体 Italic',
+          ssMeta: 'ss01 – ss11 · 官方名称',
+          ssFootnote: '每一行右侧的小样本会随开关实时变化；主预览同步应用。',
+          baseTitle: 'OpenType 特性',
+          baseMeta: '13 项可切换',
+          baseFootnoteHtml: '语言相关与自动特性 <code>locl</code>、<code>ccmp</code>、<code>mark</code>、<code>mkmk</code>、<code>aalt</code> 由浏览器自动处理，无需手动切换。',
+          license: '字体许可：SIL OFL 1.1 · Vercel × basement.studio',
+          activeCount: '{n} 项特性开启',
+          noneNote: '未开启任何特性',
+          placeholder: '点击这里输入文本…',
+          sourceSite: '网站',
+          sourceLocal: '本机',
+          sourceGoogle: 'GoogleFont',
+          codeTitle: '生成的 CSS',
+          stageAria: '字体预览',
+          presetsAria: '示例文本',
+          specimenAria: '预览文本，可直接编辑',
+          codeAria: '生成的 CSS',
+          controlsAria: '控制面板',
+          fontSourceAria: '字体来源',
+          langSwitchAria: '语言'
+        },
+        en: {
+          pageTitle: 'Geist Sans · OpenType Playground',
+          subtitle: 'Feature Playground',
+          compare: 'Hold for default',
+          compareTitle: 'Hold to temporarily disable all OpenType feature settings',
+          reset: 'Reset',
+          editHint: 'Click the preview text to edit',
+          copyCss: 'Copy CSS',
+          copied: 'Copied ✓',
+          copyFailed: 'Copy failed',
+          presetShowcase: 'Overview',
+          presetLetters: 'Letters',
+          presetNumbers: 'Numbers',
+          presetSymbols: 'Symbols',
+          presetBrand: 'Brand AI',
+          settingsTitle: 'Typography',
+          weightLabel: 'Weight',
+          sizeLabel: 'Size',
+          italicName: 'Italic',
+          italicDesc: 'Uses the Geist Sans Italic font',
+          italicAria: 'Italic',
+          ssMeta: 'ss01 – ss11 · official names',
+          ssFootnote: 'Each row sample updates live with its switch; the main preview follows.',
+          baseTitle: 'OpenType Features',
+          baseMeta: '13 toggles',
+          baseFootnoteHtml: 'Language and positioning features <code>locl</code>, <code>ccmp</code>, <code>mark</code>, <code>mkmk</code>, <code>aalt</code> are handled automatically by the browser.',
+          license: 'Font license: SIL OFL 1.1 · Vercel × basement.studio',
+          activeCount: '{n} active',
+          noneNote: 'No features enabled',
+          placeholder: 'Click here to type…',
+          sourceSite: 'Web',
+          sourceLocal: 'Local',
+          sourceGoogle: 'GoogleFont',
+          codeTitle: 'Generated CSS',
+          stageAria: 'Font preview',
+          presetsAria: 'Sample text',
+          specimenAria: 'Preview text, directly editable',
+          codeAria: 'Generated CSS',
+          controlsAria: 'Control panel',
+          fontSourceAria: 'Font source',
+          langSwitchAria: 'Language'
+        }
+      };
+
+      var currentLang = 'en';
+      function t(key) {
+        var d = I18N[currentLang] || I18N.zh;
+        return d[key] !== undefined ? d[key] : (I18N.zh[key] || key);
+      }
+
+      var STYLISTIC = [
+        { tag: 'ss01', name: 'No tail a', desc: { zh: '无尾 a：去掉右下角尾巴的 a 造型（含重音与西里尔 а）。', en: 'a without its bottom-right tail (accented forms and Cyrillic а included).' }, sample: 'a á ạ' },
+        { tag: 'ss02', name: 'Alt a', desc: { zh: 'a 的另一种替代造型（含带重音变体）。', en: 'Alternative a design (including accented variants).' }, sample: 'a á ạ' },
+        { tag: 'ss03', name: 'Alt l', desc: { zh: 'l 的替代造型。', en: 'Alternative l.' }, sample: 'l ĺ ļ ł' },
+        { tag: 'ss04', name: 'Alt R', desc: { zh: 'R 的替代造型。', en: 'Alternative R.' }, sample: 'R Ŕ Ř' },
+        { tag: 'ss05', name: 'Alt I', desc: { zh: 'I 的替代造型。', en: 'Alternative I.' }, sample: 'I Í Ï' },
+        { tag: 'ss06', name: 'Alt G', desc: { zh: 'G 的替代造型。', en: 'Alternative G.' }, sample: 'G Ğ Ĝ' },
+        { tag: 'ss07', name: 'Alt arrows', desc: { zh: '替换 ↑ ↗ → ↘ ↓ ↙ ← ↖ ↔ ↕ 十个箭头字形。', en: 'Alternative glyphs for ↑ ↗ → ↘ ↓ ↙ ← ↖ ↔ ↕.' }, sample: '→ ↑ ↗' },
+        { tag: 'ss08', name: 'Rounded dot', desc: { zh: '把 i、j 的点与 . , : ; … ! ? 等点状符号改为圆点。', en: 'Turns the dots on i/j and . , : ; … ! ? into rounded dots.' }, sample: 'i j ! ? . :' },
+        { tag: 'ss09', name: 'Alt numbers', desc: { zh: '替换数字 0 与 1 的造型。', en: 'Alternative designs for the digits 0 and 1.' }, sample: '0 1' },
+        { tag: 'ss10', name: 'Alternative enclosing shapes', desc: { zh: '圆括号、方括号、花括号等改为替代外形；<< / >> 变为 « / »。', en: 'Alternative parentheses, brackets, braces and guillemets; << / >> become « / ».' }, sample: '( ) [ ] « »' },
+        { tag: 'ss11', name: 'Contextual brand styles', desc: { zh: '独立的 AI 中 I 变为 Alt I；v1.0.0 等版本号里的 0 变为替代数字。', en: 'I becomes Alt I in standalone AI; 0 becomes the alternate digit in version strings such as v1.0.0.' }, sample: 'AI v1.0' }
+      ];
+
+      var BASE = [
+        { tag: 'liga', name: 'Standard Ligatures', desc: { zh: '标准连字：ff、fi、fl、tt 以及 →、-->、<-> 等组合。', en: 'Standard ligatures: ff, fi, fl, tt and arrow combos such as →, -->, <->.' }, sample: 'fi fl tt →', on: true },
+        { tag: 'dlig', name: 'Discretionary Ligatures', desc: { zh: '可选连字：把单独的 AI、UI 合成连字字形。', en: 'Discretionary ligatures: joins AI and UI into dedicated ligature glyphs.' }, sample: 'AI UI' },
+        { tag: 'case', name: 'Case-Sensitive Forms', desc: { zh: '大写敏感形式：调整组合横线等；在 Geist Sans 中影响很小。', en: 'Case-sensitive forms: adjusts combining marks and similar; very subtle in Geist Sans.' }, sample: '1-2 3-4' },
+        { tag: 'kern', name: 'Kerning', desc: { zh: 'GPOS 字偶距调整（默认开启）。', en: 'GPOS kerning (on by default).' }, sample: 'AV To', on: true },
+        { tag: 'tnum', name: 'Tabular Figures', desc: { zh: '等宽数字：所有数字占用相同宽度。', en: 'Tabular figures: every digit gets the same width.' }, sample: '111 000' },
+        { tag: 'pnum', name: 'Proportional Figures', desc: { zh: '把 tnum 的等宽数字切回比例宽度（单独开启无效果）。', en: 'Switches tabular digits from tnum back to proportional widths (no effect on its own).' }, sample: '111 000' },
+        { tag: 'frac', name: 'Fractions', desc: { zh: '分数：自动把 x/y 转成分数形式。', en: 'Fractions: turns x/y into a fraction automatically.' }, sample: '1/2 3/4' },
+        { tag: 'ordn', name: 'Ordinals', desc: { zh: '序数：1o → 1º、2a → 2ª、No. → №。', en: 'Ordinals: 1o → 1º, 2a → 2ª, No. → №.' }, sample: '1o 2a No.' },
+        { tag: 'subs', name: 'Subscript', desc: { zh: '下标：把数字替换为下标字形。', en: 'Subscript: replaces digits with subscript glyphs.' }, sample: 'H2O' },
+        { tag: 'sups', name: 'Superscript', desc: { zh: '上标：把数字替换为上标字形。', en: 'Superscript: replaces digits with superscript glyphs.' }, sample: 'x2 y3' },
+        { tag: 'sinf', name: 'Scientific Inferiors', desc: { zh: '科学下标：科学记数法使用的下标数字。', en: 'Scientific inferiors: subscript digits for scientific notation.' }, sample: 'H2O' },
+        { tag: 'dnom', name: 'Denominators', desc: { zh: '把数字替换为分母形式。', en: 'Denominators: replaces digits with denominator forms.' }, sample: '0123' },
+        { tag: 'numr', name: 'Numerators', desc: { zh: '把数字替换为分子形式。', en: 'Numerators: replaces digits with numerator forms.' }, sample: '0123' }
+      ];
+
+      var ALL = STYLISTIC.concat(BASE);
+      var state = {};
+      ALL.forEach(function (d) { state[d.tag] = !!d.on; });
+
+      var PRESETS = {
+        showcase: 'Geist Sans · Ral Ii Gg\n0123456789 → ↗ ↔\n( ) [ ] « » · AI\nv1.0.0 · ff fi fl tt\n1/2 · No. · H2O x2\ni j ! ? . : ;',
+        letters: 'Ral Ii Gg\na á ạ l ĺ ļ ł\nR Ŕ Ř · I Í Ï · G Ğ Ĝ',
+        numbers: '0123456789\n0 1 · 1/2 3/4 · 1o 2a No.\nH2O x2 · 0.00 11.11',
+        symbols: '→ ← ↑ ↓ ↔ ↗ ↘ ↙ ↖ ↕\n( ) [ ] { } « » < >\nfi fl ff tt · << >>',
+        brand: 'AI\nGeist AI · Vercel AI\nv1.0.0 · v10.0.0 · v.0\nV1.0.0 · v123'
+      };
+
+      var FONT_SOURCES = {
+        site: { labelKey: 'sourceSite', stack: '"Geist Sans", sans-serif', cssFamily: '"Geist Sans", sans-serif' },
+        local: { labelKey: 'sourceLocal', stack: '"Geist Sans", sans-serif', cssFamily: '"Geist Sans", sans-serif' },
+        google: { labelKey: 'sourceGoogle', stack: '"Geist", sans-serif', cssFamily: '"Geist", sans-serif' }
+      };
+
+      var LOCAL_FACES =
+        '@font-face { font-family: "Geist Sans"; src: local("Geist"), local("Geist Regular"), local("Geist-Regular"); font-weight: 100 900; font-style: normal; font-display: swap; }\n' +
+        '@font-face { font-family: "Geist Sans"; src: local("Geist Italic"), local("Geist-Italic"); font-weight: 100 900; font-style: italic; font-display: swap; }';
+
+      var GOOGLE_HREF = 'https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,100..900;1,100..900&display=swap';
+
+      function $(id) { return document.getElementById(id); }
+
+      var specimen = $('specimen');
+      var weightEl = $('weight');
+      var sizeEl = $('size');
+      var weightVal = $('weightVal');
+      var sizeVal = $('sizeVal');
+      var italicToggle = $('italicToggle');
+      var italicSample = $('italicSample');
+      var ssList = $('ssList');
+      var baseList = $('baseList');
+      var activeCount = $('activeCount');
+      var activeTags = $('activeTags');
+      var codeEl = $('cssOut');
+      var presetBar = $('presets');
+      var sourceSwitch = $('sourceSwitch');
+      var langSwitch = $('langSwitch');
+      var fontFaceStyle = $('fontFaceStyle');
+      var SITE_FACES = fontFaceStyle.textContent.trim();
+      var activeSource = 'site';
+      var sampleEls = {};
+      var copyTimer = null;
+
+      function defaultSize() {
+        if (window.innerWidth <= 640) return window.innerWidth <= 380 ? 26 : 28;
+        if (window.innerHeight <= 820) return 36;
+        return 44;
+      }
+
+      function featureCard(d) {
+        return '<label class="feature" data-tag="' + d.tag + '">' +
+          '<input class="switch" type="checkbox" role="switch" data-feature="' + d.tag + '" aria-label="' + esc(d.tag + ' ' + d.name) + '"' + (state[d.tag] ? ' checked' : '') + '>' +
+          '<span class="switch-ui" aria-hidden="true"></span>' +
+          '<span class="feature-text">' +
+            '<span class="feature-head"><code>' + esc(d.tag) + '</code><span class="feature-name">' + esc(d.name) + '</span></span>' +
+            '<span class="feature-desc">' + esc(d.desc[currentLang] || d.desc.zh) + '</span>' +
+          '</span>' +
+          '<span class="feature-sample" data-sample="' + d.tag + '" aria-hidden="true">' + esc(d.sample) + '</span>' +
+        '</label>';
+      }
+
+      function buildFeatureLists() {
+        ssList.innerHTML = STYLISTIC.map(featureCard).join('');
+        baseList.innerHTML = BASE.map(featureCard).join('');
+        sampleEls = {};
+        var nodes = document.querySelectorAll('[data-sample]');
+        for (var i = 0; i < nodes.length; i++) {
+          sampleEls[nodes[i].getAttribute('data-sample')] = nodes[i];
+        }
+      }
+
+      function renderCss(weight, size, rules) {
+        var src = FONT_SOURCES[activeSource];
+        var lines = [];
+        lines.push('<span class="tk-comment">/* Geist Sans · OpenType Playground · ' +
+          (currentLang === 'zh' ? '来源：' + t(src.labelKey) : 'Source: ' + t(src.labelKey)) + ' */</span>');
+        lines.push('<span class="tk-sel">.specimen</span> <span class="tk-punc">{</span>');
+        lines.push('  <span class="tk-prop">font-family</span><span class="tk-punc">:</span> <span class="tk-val">' + esc(src.cssFamily) + '</span><span class="tk-punc">;</span>');
+        lines.push('  <span class="tk-prop">font-size</span><span class="tk-punc">:</span> <span class="tk-val">' + size + 'px</span><span class="tk-punc">;</span>');
+        lines.push('  <span class="tk-prop">font-weight</span><span class="tk-punc">:</span> <span class="tk-val">' + weight + '</span><span class="tk-punc">;</span>');
+        lines.push('  <span class="tk-prop">font-style</span><span class="tk-punc">:</span> <span class="tk-val">' + (italicToggle.checked ? 'italic' : 'normal') + '</span><span class="tk-punc">;</span>');
+        if (rules.length) {
+          lines.push('  <span class="tk-prop">font-feature-settings</span><span class="tk-punc">:</span>');
+          for (var r = 0; r < rules.length; r++) {
+            var isLast = r === rules.length - 1;
+            lines.push('    <span class="tk-val">' + rules[r] + '</span><span class="tk-punc">' + (isLast ? ';' : ',') + '</span>');
+          }
+        } else {
+          lines.push('  <span class="tk-prop">font-feature-settings</span><span class="tk-punc">:</span> <span class="tk-val">normal</span><span class="tk-punc">;</span>');
+        }
+        lines.push('<span class="tk-punc">}</span>');
+        codeEl.innerHTML = lines.join('\n');
+      }
+
+      function render() {
+        var weight = Number(weightEl.value);
+        var size = Number(sizeEl.value);
+
+        weightVal.textContent = String(weight);
+        sizeVal.textContent = size + 'px';
+        specimen.style.fontWeight = String(weight);
+        specimen.style.fontSize = size + 'px';
+        specimen.classList.toggle('is-italic', italicToggle.checked);
+        italicSample.style.fontStyle = italicToggle.checked ? 'italic' : 'normal';
+        italicSample.style.fontWeight = String(weight);
+
+        var rules = [];
+        var enabled = [];
+        for (var j = 0; j < ALL.length; j++) {
+          var d = ALL[j];
+          var on = !!state[d.tag];
+          if (on) enabled.push(d.tag);
+          var sample = sampleEls[d.tag];
+          if (sample) sample.style.fontFeatureSettings = '"' + d.tag + '" ' + (on ? 1 : 0);
+          if (on || d.on) rules.push('"' + d.tag + '" ' + (on ? 1 : 0));
+        }
+        specimen.style.fontFeatureSettings = rules.length ? rules.join(', ') : 'normal';
+
+        activeCount.textContent = t('activeCount').replace('{n}', String(enabled.length));
+        if (enabled.length) {
+          activeTags.innerHTML = enabled.map(function (tag) { return '<span class="tag-mini">' + tag + '</span>'; }).join('');
+        } else {
+          activeTags.innerHTML = '<span class="none-note">' + esc(t('noneNote')) + '</span>';
+        }
+
+        renderCss(weight, size, rules);
+      }
+
+      function applyFontSource(key) {
+        var src = FONT_SOURCES[key];
+        if (!src) return;
+        activeSource = key;
+
+        var googleLink = document.getElementById('googleFontsLink');
+        if (key === 'google') {
+          fontFaceStyle.textContent = '';
+          if (!googleLink) {
+            googleLink = document.createElement('link');
+            googleLink.id = 'googleFontsLink';
+            googleLink.rel = 'stylesheet';
+            googleLink.href = GOOGLE_HREF;
+            document.head.appendChild(googleLink);
+          }
+        } else {
+          if (googleLink && googleLink.parentNode) googleLink.parentNode.removeChild(googleLink);
+          fontFaceStyle.textContent = key === 'local' ? LOCAL_FACES : SITE_FACES;
+        }
+
+        document.documentElement.style.setProperty('--font-stack', src.stack);
+
+        var btns = sourceSwitch.querySelectorAll('.source-btn');
+        for (var k = 0; k < btns.length; k++) {
+          var on = btns[k].getAttribute('data-source') === key;
+          btns[k].classList.toggle('active', on);
+          btns[k].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+
+        render();
+      }
+
+      function applyLanguage(lang) {
+        if (!I18N[lang]) return;
+        currentLang = lang;
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        document.title = t('pageTitle');
+
+        if (copyTimer) { window.clearTimeout(copyTimer); copyTimer = null; }
+
+        var textNodes = document.querySelectorAll('[data-i18n]');
+        for (var i = 0; i < textNodes.length; i++) {
+          textNodes[i].textContent = t(textNodes[i].getAttribute('data-i18n'));
+        }
+        var htmlNodes = document.querySelectorAll('[data-i18n-html]');
+        for (var h = 0; h < htmlNodes.length; h++) {
+          htmlNodes[h].innerHTML = t(htmlNodes[h].getAttribute('data-i18n-html'));
+        }
+        var titleNodes = document.querySelectorAll('[data-i18n-title]');
+        for (var j = 0; j < titleNodes.length; j++) {
+          titleNodes[j].title = t(titleNodes[j].getAttribute('data-i18n-title'));
+        }
+        var ariaNodes = document.querySelectorAll('[data-i18n-aria]');
+        for (var a = 0; a < ariaNodes.length; a++) {
+          ariaNodes[a].setAttribute('aria-label', t(ariaNodes[a].getAttribute('data-i18n-aria')));
+        }
+
+        var langBtns = langSwitch.querySelectorAll('.lang-btn');
+        for (var l = 0; l < langBtns.length; l++) {
+          var on = langBtns[l].getAttribute('data-lang') === lang;
+          langBtns[l].classList.toggle('active', on);
+          langBtns[l].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+
+        specimen.setAttribute('data-placeholder', t('placeholder'));
+        buildFeatureLists();
+        render();
+      }
+
+      langSwitch.addEventListener('click', function (e) {
+        var btn = e.target.closest('.lang-btn');
+        if (!btn) return;
+        var lang = btn.getAttribute('data-lang');
+        if (lang && lang !== currentLang) applyLanguage(lang);
+      });
+
+      sourceSwitch.addEventListener('click', function (e) {
+        var btn = e.target.closest('.source-btn');
+        if (!btn) return;
+        var key = btn.getAttribute('data-source');
+        if (key && key !== activeSource) applyFontSource(key);
+      });
+
+      document.querySelector('.controls-col').addEventListener('change', function (e) {
+        var input = e.target.closest('input[data-feature]');
+        if (!input) return;
+        state[input.getAttribute('data-feature')] = input.checked;
+        render();
+      });
+
+      weightEl.addEventListener('input', render);
+      sizeEl.addEventListener('input', render);
+      italicToggle.addEventListener('change', render);
+
+      function setActivePreset(key) {
+        var btns = presetBar.querySelectorAll('.preset');
+        for (var k = 0; k < btns.length; k++) {
+          btns[k].classList.toggle('active', btns[k].getAttribute('data-preset') === key);
+        }
+      }
+
+      presetBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('.preset');
+        if (!btn) return;
+        var key = btn.getAttribute('data-preset');
+        if (!PRESETS[key]) return;
+        specimen.innerText = PRESETS[key];
+        setActivePreset(key);
+      });
+
+      specimen.addEventListener('input', function () {
+        setActivePreset(null);
+      });
+
+      specimen.addEventListener('paste', function (e) {
+        var cd = e.clipboardData || window.clipboardData;
+        if (!cd) return;
+        e.preventDefault();
+        var text = cd.getData('text/plain');
+        try {
+          document.execCommand('insertText', false, text);
+        } catch (err) {}
+      });
+
+      $('resetBtn').addEventListener('click', function () {
+        state = {};
+        ALL.forEach(function (d) { state[d.tag] = !!d.on; });
+        var inputs = document.querySelectorAll('input[data-feature]');
+        for (var n = 0; n < inputs.length; n++) {
+          inputs[n].checked = !!state[inputs[n].getAttribute('data-feature')];
+        }
+        weightEl.value = '500';
+        sizeEl.value = String(defaultSize());
+        italicToggle.checked = false;
+        specimen.innerText = PRESETS.showcase;
+        setActivePreset('showcase');
+        render();
+      });
+
+      var compareBtn = $('compareBtn');
+      function setCompare(on) {
+        specimen.classList.toggle('compare-off', on);
+        compareBtn.classList.toggle('is-down', on);
+      }
+      compareBtn.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        setCompare(true);
+      });
+      window.addEventListener('pointerup', function () { setCompare(false); });
+      window.addEventListener('pointercancel', function () { setCompare(false); });
+      compareBtn.addEventListener('keydown', function (e) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          if (!e.repeat) setCompare(true);
+        }
+      });
+      compareBtn.addEventListener('keyup', function (e) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          setCompare(false);
+        }
+      });
+      compareBtn.addEventListener('blur', function () { setCompare(false); });
+
+      var copyBtn = $('copyBtn');
+      copyBtn.addEventListener('click', function () {
+        var text = codeEl.textContent;
+        function done(ok) {
+          copyBtn.textContent = ok ? t('copied') : t('copyFailed');
+          if (copyTimer) window.clearTimeout(copyTimer);
+          copyTimer = window.setTimeout(function () {
+            copyBtn.textContent = t('copyCss');
+            copyTimer = null;
+          }, 1500);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+      function fallbackCopy(text, done) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(ta);
+        done(ok);
+      }
+
+      sizeEl.value = String(defaultSize());
+      specimen.innerText = PRESETS.showcase;
+      setActivePreset('showcase');
+      applyLanguage('en');
+      applyFontSource('site');
+    })();
+  </script>
+</body>
+</html>
